@@ -25,7 +25,6 @@ import { AudioContextManager } from "../services/AudioContextManager";
 import { MicrophoneCaptureService } from "../services/MicrophoneCaptureService";
 import { AudioPlaybackService } from "../services/AudioPlaybackService";
 import { PdfReportExporter } from "../services/PdfReportExporter";
-import { CsvReportExporter } from "../services/CsvReportExporter";
 
 export interface AppDependencies {
   procesarSenal: IProcesarSenalService;
@@ -47,7 +46,7 @@ export function createAppDependencies(): AppDependencies {
   return {
     procesarSenal: new ProcesarSenalService(),
     generarSenalPrueba: new GenerarSenalPruebaService(),
-    exportarReporte: new ExportarReporteService(new PdfReportExporter(), new CsvReportExporter()),
+    exportarReporte: new ExportarReporteService(new PdfReportExporter()),
     preferencias: new PreferenciasService(preferencesRepository),
     audioContext: audioContextManager,
     audioCapture: new MicrophoneCaptureService(audioContextManager),

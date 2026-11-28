@@ -8,5 +8,4 @@ import { TelemetryReportData } from "../dtos/TelemetryReportModel";
 
 export interface IExportarReporteService {
   exportPdfReport(data: TelemetryReportData): void;
-  exportCsvTelemetry(data: TelemetryReportData): void;
 }

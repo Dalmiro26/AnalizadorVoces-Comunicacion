@@ -13,7 +13,6 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { RotateCcw } from "lucide-react";
 import { FFTResult } from "../../domain/entities";
-import { WindowFunctionType } from "../../domain/services/FourierService";
 
 interface SpectrumAnalyzerCanvasProps {
   inputFft: FFTResult | null;
@@ -35,8 +34,6 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
   liveFreqBuffer,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [useLogScale, setUseLogScale] = useState<boolean>(true);
-  const [windowType, setWindowType] = useState<WindowFunctionType>("HAMMING");
   const [hoverInfo, setHoverInfo] = useState<{ freq: number; db: number; x: number; y: number } | null>(null);
   const [zoomLevel, setZoomLevel] = useState<number>(1.0);
   const [panOffsetHz, setPanOffsetHz] = useState<number>(0);
@@ -113,15 +110,10 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
     ctx.font = "bold 9px 'JetBrains Mono', monospace";
     ctx.fillText("CANAL DE VOZ: 300 Hz – 3,400 Hz (PSTN)", xPhoneStart + 12, 21);
 
-    const mapMagToY = (magDb: number, magLinear: number) => {
-      if (useLogScale) {
-        const clamped = Math.max(-90, Math.min(0, magDb));
-        const normalized = (clamped - -90) / 90;
-        return height - normalized * (height * 0.9) - height * 0.05;
-      } else {
-        const normalized = Math.min(1.0, magLinear * 3.5);
-        return height - normalized * (height * 0.9) - height * 0.05;
-      }
+    const mapMagToY = (magDb: number) => {
+      const clamped = Math.max(-90, Math.min(0, magDb));
+      const normalized = (clamped - -90) / 90;
+      return height - normalized * (height * 0.9) - height * 0.05;
     };
 
     // 4. Curva Espectral CH1 (Original / Tiempo Real - Cyan)
@@ -142,7 +134,7 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
         if (f > maxFreqEnd) break;
         const x = ((f - panOffsetHz) / maxFreqView) * width;
         const db = liveFreqBuffer[i];
-        const y = mapMagToY(db, 0);
+        const y = mapMagToY(db);
 
         if (!started) {
           ctx.moveTo(x, height);
@@ -165,7 +157,7 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
         if (f > maxFreqEnd) break;
         const x = ((f - panOffsetHz) / maxFreqView) * width;
         const db = liveFreqBuffer[i];
-        const y = mapMagToY(db, 0);
+        const y = mapMagToY(db);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -173,7 +165,6 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
     } else if (inputFft && inputFft.frequencies && inputFft.frequencies.length > 0) {
       const freqs = inputFft.frequencies;
       const magsDb = inputFft.magnitudesDb;
-      const mags = inputFft.magnitudes;
 
       const grad = ctx.createLinearGradient(0, 0, 0, height);
       grad.addColorStop(0, "rgba(0, 229, 255, 0.35)");
@@ -187,7 +178,7 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
         const f = freqs[i];
         if (f > maxFreqEnd) break;
         const x = ((f - panOffsetHz) / maxFreqView) * width;
-        const y = mapMagToY(magsDb[i], mags[i]);
+        const y = mapMagToY(magsDb[i]);
 
         if (!started) {
           ctx.moveTo(x, height);
@@ -209,7 +200,7 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
         const f = freqs[i];
         if (f > maxFreqEnd) break;
         const x = ((f - panOffsetHz) / maxFreqView) * width;
-        const y = mapMagToY(magsDb[i], mags[i]);
+        const y = mapMagToY(magsDb[i]);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -228,7 +219,6 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
     if (!isLiveMonitoring && outputFft && outputFft.frequencies && outputFft.frequencies.length > 0) {
       const freqs = outputFft.frequencies;
       const magsDb = outputFft.magnitudesDb;
-      const mags = outputFft.magnitudes;
 
       ctx.strokeStyle = "#ff4d6d";
       ctx.lineWidth = 1.8;
@@ -239,7 +229,7 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
         const f = freqs[i];
         if (f > maxFreqEnd) break;
         const x = ((f - panOffsetHz) / maxFreqView) * width;
-        const y = mapMagToY(magsDb[i], mags[i]);
+        const y = mapMagToY(magsDb[i]);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -319,7 +309,6 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
     f0,
     telephoneFilterActive,
     sampleRate,
-    useLogScale,
     hoverInfo,
     isLiveMonitoring,
     liveFreqBuffer,
@@ -479,32 +468,6 @@ export const SpectrumAnalyzerCanvas: React.FC<SpectrumAnalyzerCanvasProps> = ({
               <span>Reset</span>
             </button>
           )}
-          <div className="flex items-center gap-1 bg-[#1c1f29] px-2 py-1 rounded border border-[#262a34]">
-            <span className="text-[#849396]">VENTANA:</span>
-            <button
-              onClick={() =>
-                setWindowType((w) =>
-                  w === "HAMMING" ? "HANNING" : w === "HANNING" ? "RECT" : "HAMMING"
-                )
-              }
-              className="text-[#00e5ff] font-bold hover:underline"
-              type="button"
-            >
-              {windowType}
-            </button>
-          </div>
-          <button
-            onClick={() => setUseLogScale((l) => !l)}
-            className={`px-2 py-1 rounded font-bold transition-colors border ${
-              useLogScale
-                ? "bg-[#262a34] text-[#00e5ff] border-[#00e5ff]/40"
-                : "bg-[#1c1f29] text-[#bac9cc] border-[#31353f]"
-            }`}
-            type="button"
-            title="Alternar escala logarítmica (dBFS) o lineal"
-          >
-            {useLogScale ? "LOG (dB)" : "LINEAL"}
-          </button>
         </div>
       </div>
 

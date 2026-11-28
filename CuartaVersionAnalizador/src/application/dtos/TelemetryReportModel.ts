@@ -15,6 +15,8 @@ export interface TelemetryReportData {
   sampleRate: number;
   durationSec: number;
   profileName: string;
+  simulationEnabled?: boolean;
+  capturedAt?: Date;
   originalSignal: Float32Array;
   degradedSignal: Float32Array;
   inputFft: FFTResult;

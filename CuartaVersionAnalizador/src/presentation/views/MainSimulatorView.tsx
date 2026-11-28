@@ -17,7 +17,6 @@ import {
   BarChart3,
   Radio,
   FileText,
-  FileSpreadsheet,
   BookOpen,
 } from "lucide-react";
 import { useAudioPipeline } from "../hooks/useAudioPipeline";
@@ -57,7 +56,6 @@ export const MainSimulatorView: React.FC = () => {
     handleToggleRecording,
     handleGenerateTestSignal,
     handleExportPdf,
-    handleExportCsv,
   } = useAudioPipeline();
 
   return (
@@ -77,7 +75,7 @@ export const MainSimulatorView: React.FC = () => {
                 Simulador de Canal
               </span>
               <span className="font-mono text-[10px] text-[#849396] block uppercase tracking-wider">
-                Comunicaciones & DSP
+                COMUNICACIONES
               </span>
             </div>
           </div>
@@ -161,17 +159,6 @@ export const MainSimulatorView: React.FC = () => {
                 </span>
                 <span className="text-[10px] text-[#849396]">A4</span>
               </button>
-
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="flex items-center justify-between px-3 py-1.5 rounded bg-[#181b25] hover:bg-[#262a34] text-[#bac9cc] hover:text-[#00e5ff] transition-colors border border-[#262a34] text-[11px]"
-              >
-                <span className="flex items-center gap-1.5">
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#00e5ff]" /> Datos CSV
-                </span>
-                <span className="text-[10px] text-[#849396]">RAW</span>
-              </button>
             </div>
           )}
         </div>
@@ -188,14 +175,6 @@ export const MainSimulatorView: React.FC = () => {
               <h1 className="font-bold text-sm sm:text-base text-[#dfe2ef] tracking-tight">
                 Simulador de Canal de Comunicaciones
               </h1>
-              <div className="hidden sm:flex items-center gap-2 bg-[#0a0e17] px-2.5 py-1 rounded border border-[#262a34] font-mono text-xs">
-                <span className="text-[10px] text-[#849396]">Fs:</span>
-                <span className="text-[#00e5ff] font-semibold">
-                  {(channelOptions.sampleRate / 1000).toFixed(1)} kHz
-                </span>
-                <span className="text-[#3b494c]">|</span>
-                <span className="text-[#bac9cc]">DSP Client Core</span>
-              </div>
             </div>
 
             <div className="flex items-center gap-2 font-mono text-xs">
@@ -230,7 +209,7 @@ export const MainSimulatorView: React.FC = () => {
         {/* ========================================================= */}
         {/* 3. ÁREA DE CONTENIDO CENTRAL                              */}
         {/* ========================================================= */}
-        <main className="flex-1 min-w-0 px-3 pt-20 pb-4 sm:px-5 sm:pt-20 sm:pb-5 flex flex-col gap-4 max-w-7xl mx-auto w-full">
+        <main className="flex-1 min-w-0 px-3 pt-20 pb-4 sm:px-5 sm:pt-20 sm:pb-5 flex flex-col gap-4 max-w-[1440px] mx-auto w-full">
           {processingError && (
             <div
               role="alert"

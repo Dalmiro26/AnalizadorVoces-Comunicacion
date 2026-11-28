@@ -7,11 +7,9 @@
  * - Retícula milimétrica de laboratorio de telecomunicaciones.
  * - Ejes y leyendas dibujados estrictamente por fuera de la onda.
  * - Soporte táctil móvil de zoom y desplazamiento panorámico con 'touch-action: none'.
- * - Escala vertical de voltaje (mV/div) y base temporal (ms/div).
  */
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
-import { Sliders, Timer, Pause, Play, RotateCcw } from "lucide-react";
 
 interface OscilloscopeCanvasProps {
   originalSignal: Float32Array;
@@ -31,9 +29,6 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
   liveBuffer,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [isFrozen, setIsFrozen] = useState(false);
-  const [voltageScale, setVoltageScale] = useState<number>(1.0);
-  const [timeDivMs, setTimeDivMs] = useState<number>(500);
   // Duración real de la señal mostrada (el slider puede haberse movido tras la captura)
   const signalDurationSec =
     originalSignal && originalSignal.length > 0 && sampleRate > 0
@@ -110,7 +105,7 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
       let sig1 = originalSignal;
       let sig2 = degradedSignal;
 
-      if (isLiveMonitoring && liveBuffer && liveBuffer.length > 0 && !isFrozen) {
+      if (isLiveMonitoring && liveBuffer && liveBuffer.length > 0) {
         sig1 = liveBuffer;
         sig2 = liveBuffer;
       }
@@ -140,8 +135,8 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
               lo = 0;
               hi = 0;
             }
-            const yHi = midY - hi * voltageScale * (height * 0.42);
-            const yLo = midY - lo * voltageScale * (height * 0.42);
+            const yHi = midY - hi * (height * 0.42);
+            const yLo = midY - lo * (height * 0.42);
             if (x === 0) ctx.moveTo(x, yHi);
             else ctx.lineTo(x, yHi);
             if (yLo !== yHi) ctx.lineTo(x, yLo);
@@ -201,7 +196,7 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
         ctx.fillText(`t: ${timeMs}ms`, Math.min(width - 85, cursorX + 6) + 6, 25);
       }
 
-      if (!isFrozen && isLiveMonitoring) {
+      if (isLiveMonitoring) {
         animId = requestAnimationFrame(render);
       }
     };
@@ -219,20 +214,10 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
     signalDurationSec,
     isLiveMonitoring,
     liveBuffer,
-    isFrozen,
-    voltageScale,
     cursorX,
     zoomLevel,
     panPosition,
   ]);
-
-  const toggleVoltageScale = () => {
-    setVoltageScale((prev) => (prev === 1.0 ? 1.8 : prev === 1.8 ? 0.6 : 1.0));
-  };
-
-  const toggleTimeDiv = () => {
-    setTimeDivMs((prev) => (prev === 500 ? 250 : prev === 250 ? 1000 : 500));
-  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -357,60 +342,12 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
           <div className="bg-[#0a0e17] px-2 py-1 rounded text-[#00e5ff] border border-[#262a34]">
             <span>Zoom: {zoomLevel.toFixed(2)}x</span>
           </div>
-          {zoomLevel > 1.0 && (
-            <button
-              onClick={() => {
-                setZoomLevel(1.0);
-                setPanPosition(0.5);
-              }}
-              className="px-2 py-1 rounded bg-[#262a34] text-[#849396] hover:text-[#dfe2ef] flex items-center gap-1"
-              type="button"
-              title="Restablecer zoom"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
-            </button>
-          )}
-          <button
-            onClick={toggleVoltageScale}
-            className="px-2 py-1 rounded bg-[#1c1f29] hover:bg-[#262a34] text-[#dfe2ef] flex items-center gap-1 transition-colors border border-[#31353f]"
-            type="button"
-            title="Escala vertical de voltaje"
-          >
-            <Sliders className="w-3.5 h-3.5 text-[#00e5ff]" />
-            <span>
-              {voltageScale === 1.0 ? "200 mV/div" : voltageScale === 1.8 ? "100 mV/div" : "500 mV/div"}
-            </span>
-          </button>
-          <button
-            onClick={toggleTimeDiv}
-            className="px-2 py-1 rounded bg-[#1c1f29] hover:bg-[#262a34] text-[#dfe2ef] flex items-center gap-1 transition-colors border border-[#31353f]"
-            type="button"
-            title="Base temporal horizontal"
-          >
-            <Timer className="w-3.5 h-3.5 text-[#00e5ff]" />
-            <span>{timeDivMs} ms/div</span>
-          </button>
-          <button
-            onClick={() => setIsFrozen((f) => !f)}
-            className={`px-2 py-1 rounded font-bold flex items-center gap-1 transition-colors border ${
-              isFrozen
-                ? "bg-[#ff4d6d]/20 text-[#ffb4ab] border-[#ff4d6d]"
-                : "bg-[#262a34] text-[#00e5ff] hover:bg-[#31353f] border-[#31353f]"
-            }`}
-            type="button"
-            title="Congelar oscilograma"
-          >
-            {isFrozen ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            <span>{isFrozen ? "RESUME" : "FREEZE"}</span>
-          </button>
         </div>
       </div>
 
       {/* Escala Superior Externa (Fuera de la onda) */}
-      <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:justify-between items-center font-mono text-[10px] sm:text-[11px] text-[#849396] px-2 py-1 bg-[#0a0e17] rounded-md border border-[#1c1f29]">
+      <div className="flex justify-between items-center font-mono text-[10px] sm:text-[11px] text-[#849396] px-2 py-1 bg-[#0a0e17] rounded-md border border-[#1c1f29]">
         <span>Voltaje Máx: <strong className="text-[#dfe2ef]">+1.00 V</strong></span>
-        <span className="text-[#00e5ff]">BASE TEMPORAL: {timeDivMs} ms/div</span>
         <span>Muestreo: <strong className="text-[#bac9cc]">{sampleRate.toLocaleString()} Hz</strong></span>
       </div>
 
@@ -445,9 +382,8 @@ export const OscilloscopeCanvas: React.FC<OscilloscopeCanvasProps> = ({
       </div>
 
       {/* Escala Inferior Externa (Fuera de la onda) */}
-      <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:justify-between items-center font-mono text-[10px] sm:text-[11px] text-[#849396] px-2 py-1 bg-[#0a0e17] rounded-md border border-[#1c1f29]">
+      <div className="flex justify-between items-center font-mono text-[10px] sm:text-[11px] text-[#849396] px-2 py-1 bg-[#0a0e17] rounded-md border border-[#1c1f29]">
         <span>t = {(panPosition * (1 - 1 / zoomLevel) * signalDurationSec).toFixed(2)} s</span>
-        <span className="text-[#bac9cc] text-center">Referencia Central: 0.00 V (Trigger: CH1)</span>
         <span className="text-right">t = {((panPosition * (1 - 1 / zoomLevel) + 1 / zoomLevel) * signalDurationSec).toFixed(2)} s</span>
       </div>
     </div>

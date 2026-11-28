@@ -6,7 +6,7 @@
 
 import { TelemetryReportData } from "../dtos/TelemetryReportModel";
 
-/** Puerto de salida implementado por los exportadores de la capa de presentación (PDF, CSV). */
+/** Puerto de salida implementado por el exportador de reportes técnicos (PDF). */
 export interface IReportExporter {
   export(data: TelemetryReportData): void;
 }

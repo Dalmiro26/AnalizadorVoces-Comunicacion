@@ -4,7 +4,7 @@
  * Capa de Presentación: Tarjetas Telemétricas de Parámetros Acústicos y de Telecomunicaciones.
  * 
  * Características:
- * - Diseño responsivo con flex-wrap y grid adaptativo para pantallas móviles sin desbordamiento.
+ * - Diseño responsivo con altura uniforme, alineación vertical consistente y cero desbordes.
  * - Tooltips interactivos con fundamentación técnica y fórmulas matemáticas de ingeniería.
  */
 
@@ -20,14 +20,14 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
   const [activeTooltip, setActiveTooltip] = useState<string | null>(null);
 
   return (
-    <div className="grid min-w-0 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-3">
+    <div className="grid min-w-0 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 sm:gap-2.5 items-stretch">
       {/* Tarjeta 1: Clasificación Vocal */}
-      <div className="group relative min-w-0 bg-[#181b25] p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider">
+      <div className="group relative min-w-0 h-full bg-[#181b25] p-2.5 2xl:p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
+        <div className="min-h-[18px] flex items-start justify-between gap-1">
+          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider leading-tight">
             Clasificación
           </span>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onMouseEnter={() => setActiveTooltip("clasif")}
@@ -47,30 +47,30 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
           </div>
         </div>
 
-        <div className="my-1.5">
-          <span className="text-sm sm:text-base font-bold text-[#dfe2ef] block leading-tight truncate">
+        <div className="my-auto py-1.5">
+          <span className="text-[15px] font-bold text-[#dfe2ef] block leading-tight">
             {metrics.classification.category}
           </span>
-          <span className="font-mono text-xs text-[#00e5ff] font-semibold block truncate">
+          <span className="font-mono text-[11px] text-[#00e5ff] font-semibold block leading-snug mt-0.5">
             {metrics.classification.timbre}
           </span>
         </div>
 
-        <div className="flex items-center justify-between pt-1 border-t border-[#262a34] text-xs font-mono">
-          <span className="text-[#849396] text-[10px]">CONFIANZA</span>
-          <span className="text-[#00e5ff] font-bold">
+        <div className="min-h-[28px] flex items-center justify-between gap-1.5 pt-1.5 border-t border-[#262a34] font-mono">
+          <span className="text-[#849396] text-[10px] shrink-0">CONFIANZA</span>
+          <span className="text-[#00e5ff] text-[11px] font-bold tabular-nums whitespace-nowrap">
             {(metrics.classification.confidence * 100).toFixed(1)}%
           </span>
         </div>
       </div>
 
       {/* Tarjeta 2: Tono Fundamental f0 */}
-      <div className="group relative min-w-0 bg-[#181b25] p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider">
+      <div className="group relative min-w-0 h-full bg-[#181b25] p-2.5 2xl:p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
+        <div className="min-h-[18px] flex items-start justify-between gap-1">
+          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider leading-tight">
             Fund. (f₀)
           </span>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onMouseEnter={() => setActiveTooltip("f0")}
@@ -90,30 +90,30 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
           </div>
         </div>
 
-        <div className="my-1.5">
+        <div className="my-auto py-1.5">
           <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl sm:text-3xl font-bold text-[#00e5ff] tabular-nums">
+            <span className="font-mono text-xl sm:text-2xl font-bold text-[#00e5ff] tabular-nums">
               {metrics.f0 > 0 ? metrics.f0.toFixed(1) : "—"}
             </span>
             <span className="font-mono text-xs text-[#849396]">Hz</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-1 border-t border-[#262a34] text-xs font-mono">
-          <span className="text-[#849396] text-[10px]">PERIODO T₀</span>
-          <span className="text-[#dfe2ef] font-semibold tabular-nums">
+        <div className="min-h-[28px] flex items-center justify-between gap-1.5 pt-1.5 border-t border-[#262a34] font-mono">
+          <span className="text-[#849396] text-[10px] shrink-0">PERIODO T₀</span>
+          <span className="text-[#dfe2ef] text-[11px] font-semibold tabular-nums whitespace-nowrap">
             {metrics.periodT0 > 0 ? `${metrics.periodT0.toFixed(2)} ms` : "—"}
           </span>
         </div>
       </div>
 
       {/* Tarjeta 3: Ancho de Banda B */}
-      <div className="group relative min-w-0 bg-[#181b25] p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider">
+      <div className="group relative min-w-0 h-full bg-[#181b25] p-2.5 2xl:p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
+        <div className="min-h-[18px] flex items-start justify-between gap-1">
+          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider leading-tight">
             Ancho Banda (B)
           </span>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onMouseEnter={() => setActiveTooltip("bw")}
@@ -133,30 +133,32 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
           </div>
         </div>
 
-        <div className="my-1.5">
+        <div className="my-auto py-1.5">
           <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl sm:text-3xl font-bold text-[#dfe2ef] tabular-nums">
+            <span className="font-mono text-xl sm:text-2xl font-bold text-[#dfe2ef] tabular-nums">
               {metrics.effectiveBandwidth.toLocaleString()}
             </span>
             <span className="font-mono text-xs text-[#849396]">Hz</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-1 border-t border-[#262a34] text-xs font-mono">
-          <span className="text-[#849396] text-[10px]">VENTANA</span>
-          <span className="text-[#00daf3] font-semibold tabular-nums text-[11px]">
+        <div className="min-h-[28px] flex items-center justify-between gap-1.5 pt-1.5 border-t border-[#262a34] font-mono">
+          <span className="text-[#849396] text-[9.5px] font-sans font-semibold tracking-tight shrink-0">
+            VENTANA
+          </span>
+          <span className="text-[#00daf3] font-semibold tabular-nums text-[11px] tracking-tight whitespace-nowrap text-right">
             {metrics.bwInf}-{metrics.bwSup} Hz
           </span>
         </div>
       </div>
 
       {/* Tarjeta 4: Potencia RMS y dBFS */}
-      <div className="group relative min-w-0 bg-[#181b25] p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider">
+      <div className="group relative min-w-0 h-full bg-[#181b25] p-2.5 2xl:p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
+        <div className="min-h-[18px] flex items-start justify-between gap-1">
+          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider leading-tight">
             Potencia RMS
           </span>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onMouseEnter={() => setActiveTooltip("power")}
@@ -176,17 +178,17 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
           </div>
         </div>
 
-        <div className="my-1.5">
+        <div className="my-auto py-1.5">
           <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl sm:text-3xl font-bold text-[#dfe2ef] tabular-nums">
+            <span className="font-mono text-xl sm:text-2xl font-bold text-[#dfe2ef] tabular-nums">
               {metrics.dbfs.toFixed(1)}
             </span>
             <span className="font-mono text-xs text-[#849396]">dBFS</span>
           </div>
         </div>
 
-        <div className="flex flex-col gap-1 pt-1 border-t border-[#262a34]">
-          <div className="flex justify-between font-mono text-[9px] text-[#849396]">
+        <div className="min-h-[28px] flex flex-col justify-center gap-1 pt-1.5 border-t border-[#262a34]">
+          <div className="flex items-center justify-between gap-1.5 font-mono text-[9px] text-[#849396]">
             <span>VU</span>
             <span className={metrics.dbfs > -3 ? "text-[#ff8097] font-bold" : "text-[#00e5ff]"}>
               {metrics.dbfs > -3 ? "PEAK CLIP" : "PEAK OK"}
@@ -210,12 +212,12 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
       </div>
 
       {/* Tarjeta 5: Capacidad de Shannon (C) */}
-      <div className="group relative min-w-0 bg-[#181b25] p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
-        <div className="flex items-start justify-between">
-          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider">
+      <div className="group relative min-w-0 h-full bg-[#181b25] p-2.5 2xl:p-3 rounded-xl flex flex-col justify-between shadow-md hover:bg-[#1c1f29] transition-colors border border-[#262a34]">
+        <div className="min-h-[18px] flex items-start justify-between gap-1">
+          <span className="font-mono text-[10px] text-[#849396] uppercase tracking-wider leading-tight">
             Capacidad (C)
           </span>
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               type="button"
               onMouseEnter={() => setActiveTooltip("shannon")}
@@ -236,18 +238,20 @@ export const MetricCards: React.FC<MetricCardsProps> = ({ metrics }) => {
           </div>
         </div>
 
-        <div className="my-1.5">
+        <div className="my-auto py-1.5">
           <div className="flex items-baseline gap-1">
-            <span className="font-mono text-2xl sm:text-3xl font-bold text-[#00e5ff] tabular-nums">
+            <span className="font-mono text-xl sm:text-2xl font-bold text-[#00e5ff] tabular-nums">
               {metrics.shannonCapacityKbps.toFixed(1)}
             </span>
             <span className="font-mono text-xs text-[#849396]">Kbps</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-1 border-t border-[#262a34] text-xs font-mono">
-          <span className="text-[#849396] text-[10px]">EFICIENCIA</span>
-          <span className="text-[#00e5ff] font-semibold tabular-nums text-[11px]">
+        <div className="min-h-[28px] flex items-center justify-between gap-1 pt-1.5 border-t border-[#262a34]">
+          <span className="font-sans font-semibold text-[8.5px] 2xl:text-[9.5px] text-[#849396] uppercase tracking-tighter shrink-0">
+            EFICIENCIA
+          </span>
+          <span className="text-[#00e5ff] font-sans font-semibold tabular-nums text-[9.5px] 2xl:text-[10.5px] tracking-tight whitespace-nowrap text-right">
             C/B = {metrics.spectralEfficiency.toFixed(1)} b/s/Hz
           </span>
         </div>

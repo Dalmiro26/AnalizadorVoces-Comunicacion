@@ -63,6 +63,7 @@ export function useAudioPipeline() {
   const [metrics, setMetrics] = useState<ChannelMetrics | null>(null);
   const [inputFft, setInputFft] = useState<FFTResult | null>(null);
   const [outputFft, setOutputFft] = useState<FFTResult | null>(null);
+  const [capturedAt, setCapturedAt] = useState<Date | null>(null);
 
   // 4. Estados de captura y telemetría
   const [isRecording, setIsRecording] = useState<boolean>(false);
@@ -160,6 +161,7 @@ export function useAudioPipeline() {
         preferencias.saveChannelOptions(syncedOptions);
       }
       setOriginalSignal(safeSignal);
+      setCapturedAt(new Date());
       setElapsedSec(safeSignal.length / sampleRate);
       runDspPipeline(safeSignal, syncedOptions, channelSimulationEnabled);
     },
@@ -309,6 +311,7 @@ export function useAudioPipeline() {
       }
 
       setOriginalSignal(safeCapturedSignal);
+      setCapturedAt(new Date());
 
       if (safeCapturedSignal.length > 0) {
         setElapsedSec(safeCapturedSignal.length / currentSampleRate);
@@ -332,12 +335,19 @@ export function useAudioPipeline() {
   // Exportar reportes
   const handleExportPdf = useCallback(() => {
     if (!metrics || !inputFft || !outputFft) return;
+    const actualDurationSec =
+      originalSignal.length > 0 && channelOptions.sampleRate > 0
+        ? originalSignal.length / channelOptions.sampleRate
+        : duracionRef.current;
+
     const reportData: TelemetryReportData = {
       metrics,
       options: channelOptions,
       sampleRate: channelOptions.sampleRate,
-      durationSec: duracionRef.current,
+      durationSec: actualDurationSec,
       profileName: channelSimulationEnabled ? "Canal Físico Simulado" : "Paso Directo (Bypass)",
+      simulationEnabled: channelSimulationEnabled,
+      capturedAt: capturedAt ?? new Date(),
       originalSignal,
       degradedSignal,
       inputFft,
@@ -348,27 +358,16 @@ export function useAudioPipeline() {
     } catch (err) {
       setProcessingError(handleError(err, "Error al exportar el reporte PDF"));
     }
-  }, [metrics, inputFft, outputFft, channelOptions, channelSimulationEnabled, originalSignal, degradedSignal]);
-
-  const handleExportCsv = useCallback(() => {
-    if (!metrics || !inputFft || !outputFft) return;
-    const reportData: TelemetryReportData = {
-      metrics,
-      options: channelOptions,
-      sampleRate: channelOptions.sampleRate,
-      durationSec: duracionRef.current,
-      profileName: channelSimulationEnabled ? "Canal Físico Simulado" : "Paso Directo (Bypass)",
-      originalSignal,
-      degradedSignal,
-      inputFft,
-      outputFft,
-    };
-    try {
-      exportarReporte.exportCsvTelemetry(reportData);
-    } catch (err) {
-      setProcessingError(handleError(err, "Error al exportar el CSV"));
-    }
-  }, [metrics, inputFft, outputFft, channelOptions, channelSimulationEnabled, originalSignal, degradedSignal]);
+  }, [
+    metrics,
+    inputFft,
+    outputFft,
+    channelOptions,
+    channelSimulationEnabled,
+    capturedAt,
+    originalSignal,
+    degradedSignal,
+  ]);
 
   return {
     durationSec,
@@ -391,6 +390,5 @@ export function useAudioPipeline() {
     handleToggleRecording,
     handleGenerateTestSignal,
     handleExportPdf,
-    handleExportCsv,
   };
 }

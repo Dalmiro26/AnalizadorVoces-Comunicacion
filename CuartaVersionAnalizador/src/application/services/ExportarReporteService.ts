@@ -11,19 +11,11 @@ import { IExportarReporteService } from "../interfaces/IExportarReporteService";
 import { IReportExporter } from "../interfaces/IReportExporter";
 
 export class ExportarReporteService implements IExportarReporteService {
-  constructor(
-    private readonly pdfExporter: IReportExporter,
-    private readonly csvExporter: IReportExporter
-  ) {}
+  constructor(private readonly pdfExporter: IReportExporter) {}
 
   public exportPdfReport(data: TelemetryReportData): void {
     this.validate(data);
     this.pdfExporter.export(data);
-  }
-
-  public exportCsvTelemetry(data: TelemetryReportData): void {
-    this.validate(data);
-    this.csvExporter.export(data);
   }
 
   private validate(data: TelemetryReportData): void {
